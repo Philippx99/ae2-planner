@@ -30,7 +30,7 @@ Der Speicher-Rechner ermittelt die benötigten Item-Zellen sowohl anhand der kon
 - Item- und Flüssigkeitskapazitäten
 - Maschinen-Produktionsraten
 - CPU-Kapazitäten und Parallelitätsannahmen
-- Geräte-Leistungsaufnahme in Watt
+- Geräte-Leistungsaufnahme in AE/t
 
 Für den direkten `file://`-Start muss das JSON im Element `embedded-data` in `index.html` mit `data/catalog.json` übereinstimmen. Bei Änderungen daher beide Datenabbilder aktualisieren. Die Rechner validieren die verwendeten Werte und zeigen bei ungültigen oder fehlenden Konfigurationen eine verständliche Meldung.
 

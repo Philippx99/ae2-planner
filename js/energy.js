@@ -41,8 +41,8 @@
     window.AE2Data.load().then(loaded => {
       data = loaded;
       const options = data.energyDevices || [];
-      if (!options.length || options.some(device => !Number.isFinite(device.powerW) || device.powerW < 0)) {
-        throw new Error("Hinterlege gültige Geräte-Leistungswerte in data/catalog.json.");
+      if (!options.length || options.some(device => !Number.isFinite(device.powerAE) || device.powerAE < 0)) {
+        throw new Error("Hinterlege gültige Geräte-Leistungswerte (powerAE) in data/catalog.json.");
       }
       if (data.dataNote) {
         container.querySelector("[data-note]").textContent = data.dataNote;
@@ -74,7 +74,7 @@
       rows.innerHTML = state.entries.map((entry, index) => `
         <div class="entry-row">
           <label>Gerät<select data-device="${index}" aria-label="Gerät ${index + 1}">
-            ${options.map(device => `<option value="${escapeHtml(device.id)}" ${device.id === entry.deviceId ? "selected" : ""}>${escapeHtml(device.name)} · ${number(device.powerW)} W</option>`).join("")}
+            ${options.map(device => `<option value="${escapeHtml(device.id)}" ${device.id === entry.deviceId ? "selected" : ""}>${escapeHtml(device.name)} · ${number(device.powerAE)} AE/t</option>`).join("")}
           </select></label>
           <label>Anzahl<input data-quantity="${index}" type="number" min="1" step="1" value="${escapeHtml(entry.quantity)}" aria-label="Anzahl Gerät ${index + 1}"></label>
           <button class="icon-button remove-entry" data-remove="${index}" type="button" aria-label="Gerät entfernen">×</button>
@@ -95,26 +95,26 @@
       clearError(container);
       updateState();
       const devices = new Map(data.energyDevices.map(device => [device.id, device]));
-      let watts = 0;
+      let totalAePerTick = 0;
       for (const entry of state.entries) {
         const device = devices.get(entry.deviceId);
         if (!device || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1) {
           return showError(container, "Wähle für jedes Gerät einen gültigen Typ und eine positive ganze Anzahl.");
         }
-        watts += device.powerW * entry.quantity;
+        totalAePerTick += device.powerAE * entry.quantity;
       }
-      if (!Number.isFinite(watts)) return showError(container, "Der Gesamtverbrauch liegt außerhalb des unterstützten Zahlenbereichs.");
+      if (!Number.isFinite(totalAePerTick)) return showError(container, "Der Gesamtverbrauch liegt außerhalb des unterstützten Zahlenbereichs.");
       if (!Number.isFinite(state.margin) || state.margin < 0 || state.margin > 1000) {
         return showError(container, "Die Reserve muss zwischen 0 und 1000 Prozent liegen.");
       }
-      const total = watts * (1 + state.margin / 100);
+      const total = totalAePerTick * (1 + state.margin / 100);
       if (!Number.isFinite(total)) return showError(container, "Der Gesamtbedarf mit Reserve ist zu groß.");
       results.innerHTML = `
         <section class="tool-panel"><h3>Leistungsbedarf</h3><ul class="result-list">
           <li><span>Geräte gesamt</span><strong>${number(state.entries.reduce((sum, entry) => sum + entry.quantity, 0))}</strong></li>
-          <li><span>Verbrauch ohne Reserve</span><strong>${number(watts)} W</strong></li>
+          <li><span>Verbrauch ohne Reserve</span><strong>${number(totalAePerTick)} AE/t</strong></li>
           <li><span>Reserve</span><strong>${number(state.margin)} %</strong></li>
-          <li><span>Planungswert</span><strong>${number(total)} W (${number(total / 1000)} kW)</strong></li>
+          <li><span>Planungswert</span><strong>${number(total)} AE/t</strong></li>
         </ul></section>`;
       window.AE2State.write("energy", state);
     }
