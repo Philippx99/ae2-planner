@@ -29,7 +29,12 @@
 
     try {
       patterns = window.AE2State.read("patterns", []);
-      if (!Array.isArray(patterns)) throw new Error("Die gespeicherten Pattern-Daten haben ein ungültiges Format.");
+      if (!Array.isArray(patterns) || patterns.some(pattern =>
+        !pattern || typeof pattern.id !== "string" || typeof pattern.name !== "string" ||
+        typeof pattern.inputs !== "string" || typeof pattern.outputs !== "string"
+      )) {
+        throw new Error("Die gespeicherten Pattern-Daten haben ein ungültiges Format.");
+      }
     } catch (error) {
       showError(container, error.message);
       patterns = [];

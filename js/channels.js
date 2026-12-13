@@ -33,6 +33,12 @@
         remoteChannels: 0,
         cableType: "sample-standard"
       });
+      if (!Array.isArray(state.entries) || state.entries.some(entry =>
+        !entry || typeof entry.deviceId !== "string" || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1
+      ) || !Number.isSafeInteger(state.remoteChannels) || state.remoteChannels < 0 ||
+          typeof state.cableType !== "string") {
+        throw new Error("Die gespeicherte Kanalplanung hat ein ungültiges Format.");
+      }
     } catch (error) {
       showError(container, error.message);
       state = { entries: [], remoteChannels: 0, cableType: "" };
