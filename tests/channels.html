@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanalplanung – Regressionstest</title>
+</head>
+<body>
+  <h1>Kanalplanung – Regressionstest</h1>
+  <p id="test-result" role="status">Tests laufen …</p>
+  <main id="test-app"></main>
+  <script>
+    const channelSettings = {
+      cableTypes: [
+        { id: "sample-standard", name: "ME-Kabel (8 Kanäle)", channels: 8 },
+        { id: "sample-dense", name: "Dense-Kabel (32 Kanäle)", channels: 32 }
+      ],
+      p2pMultiplier: 32,
+      p2pChannelCost: 1
+    };
+    window.AE2UI = {
+      escapeHtml: value => String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]),
+      showError: (container, message) => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = message;
+        error.hidden = false;
+      },
+      clearError: container => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = "";
+        error.hidden = true;
+      },
+      number: value => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value)
+    };
+    window.AE2State = {
+      read: (key, fallback) => JSON.parse(JSON.stringify(fallback)),
+      write: () => {}
+    };
+    window.AE2Data = {
+      load: () => Promise.resolve({
+        channelDevices: [{ id: "test-device", name: "Test-Endgerät", channelDemand: 1 }],
+        channelSettings
+      })
+    };
+  </script>
+  <script src="../js/channels.js"></script>
+  <script>
+    (async function () {
+      const result = document.getElementById("test-result");
+      try {
+        const calculate = window.AE2Modules.channels.calculatePlan;
+        const standard = calculate(128, 32, channelSettings, channelSettings.cableTypes[0]);
+        if (standard.tunnels !== 4 || standard.p2pInputChannels !== 4) {
+          throw new Error("128 Endgerätekanäle müssen 4 Tunnel und 4 Hauptnetz-Eingangskanäle benötigen.");
+        }
+        if (standard.cableRuns !== 16 || standard.freeChannels !== 0) {
+          throw new Error("ME-Kabelstränge müssen nur Endgerätekanäle zählen (128 / 8 = 16).");
+        }
+        const dense = calculate(128, 32, channelSettings, channelSettings.cableTypes[1]);
+        if (dense.cableRuns !== 4 || dense.freeChannels !== 0) {
+          throw new Error("Dense-Kabel müssen 128 Endgerätekanäle auf 4 Stränge verteilen.");
+        }
+        const partial = calculate(10, 32, channelSettings, channelSettings.cableTypes[0]);
+        if (partial.cableRuns !== 2 || partial.freeChannels !== 6) {
+          throw new Error("Freie Kanäle müssen ohne die P2P-Eingangskanäle berechnet werden.");
+        }
+        let rejected = false;
+        try {
+          calculate(128, 33, channelSettings, channelSettings.cableTypes[0]);
+        } catch (error) {
+          rejected = error.message.includes("maximal 32");
+        }
+        if (!rejected) throw new Error("Mehr als 32 Kanäle pro Tunnel müssen abgelehnt werden.");
+
+        const app = document.getElementById("test-app");
+        window.AE2Modules.channels.render(app);
+        await new Promise(resolve => setTimeout(resolve, 0));
+        const form = app.querySelector("#channel-form");
+        const tunnelInput = form.elements.channelsPerTunnel;
+        if (tunnelInput.value !== "32" || tunnelInput.max !== "32") {
+          throw new Error("Das UI muss 32 als Standard und als maximales Tunnel-Limit setzen.");
+        }
+        if (!app.querySelector("[data-p2p-label]").textContent.includes("Kanäle pro P2P-Tunnel (max. 32)") ||
+            !app.querySelector("[data-note]").textContent.includes("Modpacks mit anderem Kanalmodus können abweichen")) {
+          throw new Error("Das UI muss das Tunnel-Limit und den Modpack-Hinweis anzeigen.");
+        }
+        const quantity = app.querySelector("[data-quantity]");
+        quantity.value = "128";
+        quantity.dispatchEvent(new Event("input", { bubbles: true }));
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        const valueFor = label => {
+          const row = [...app.querySelectorAll("#channel-result li")].find(item => item.querySelector("span").textContent === label);
+          return row && row.querySelector("strong").textContent;
+        };
+        if (valueFor("Benötigte P2P-Tunnel") !== "4" ||
+            valueFor("Kanäle im Hauptnetz für P2P-Eingänge") !== "4") {
+          throw new Error("Das UI muss für 128 Kanäle 4 Tunnel und 4 Eingangskanäle anzeigen.");
+        }
+        tunnelInput.value = "33";
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        if (!app.querySelector("[data-error]").textContent.includes("maximal 32")) {
+          throw new Error("Das UI muss eine Eingabe über dem Tunnel-Limit verständlich zurückweisen.");
+        }
+        result.textContent = "Alle fokussierten Kanaltests bestanden.";
+        document.body.dataset.result = "passed";
+      } catch (error) {
+        result.textContent = `FEHLER: ${error.message}`;
+        document.body.dataset.result = "failed";
+      }
+    })();
+  </script>
+</body>
+</html>

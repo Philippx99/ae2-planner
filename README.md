@@ -5,7 +5,7 @@ Ein deutschsprachiges, responsives Planungstool für Applied Energistics 2. Die 
 ## Werkzeuge
 
 - Rezept-Rechner mit rekursiver Ermittlung der Grundmaterialien
-- Kanalplanung mit Beispiel-Kabeln und P2P-Tunneln
+- Kanalplanung mit ME-/Dense-Kabeln und P2P-Tunneln
 - Speicher-Rechner für Item- und Flüssigkeitsmengen
 - Pattern-Planer zum lokalen Festhalten von Ein- und Ausgängen
 - Maschinen-Rechner für konfigurierbare Produktionsraten
@@ -21,16 +21,18 @@ Planungswerte und benutzerdefinierte Inhalte werden mit `localStorage` im jeweil
 
 ## Daten anpassen
 
-`data/catalog.json` enthält die erweiterbaren Rezepte, Kanaldaten, Speicheroptionen, Maschinenraten, CPU-Annahmen, Energieverbräuche und Layout-Elemente. Die Beispielwerte sind ausdrücklich Platzhalter und keine verifizierten AE2-Fakten. Prüfe und passe sie an deine AE2-Version und Serverkonfiguration an, insbesondere:
+`data/catalog.json` enthält erweiterbare Rezepte, Kanaldaten, Speicheroptionen, Maschinenraten, CPU-Annahmen, Energieverbräuche und Layout-Elemente. Die Kanalplanung verwendet die Standardwerte ME-Kabel 8, Dense-Kabel 32 und maximal 32 Kanäle je P2P-Tunnel; diese Werte können in `data/catalog.json` angepasst werden. Modpacks mit anderem Kanalmodus können abweichen. Die übrigen Beispielrezepte, Kapazitäten, Maschinenraten und Energieverbräuche sind Platzhalter und müssen an deine AE2-Version und Serverkonfiguration angepasst werden, insbesondere:
 
 - Rezeptmengen und Zutaten
-- Kanalkapazitäten, P2P-Multiplikator und Kanalbedarf
+- Kanalbedarf pro Endgerät
 - Item- und Flüssigkeitskapazitäten
 - Maschinen-Produktionsraten
 - CPU-Kapazitäten und Parallelitätsannahmen
 - Geräte-Leistungsaufnahme in Watt
 
 Für den direkten `file://`-Start muss das JSON im Element `embedded-data` in `index.html` mit `data/catalog.json` übereinstimmen. Bei Änderungen daher beide Datenabbilder aktualisieren. Die Rechner validieren die verwendeten Werte und zeigen bei ungültigen oder fehlenden Konfigurationen eine verständliche Meldung.
+
+Der fokussierte P2P-Regressionstest liegt in `tests/channels.html` und kann direkt im Browser geöffnet werden.
 
 ## GitHub Pages
 
