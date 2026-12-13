@@ -44,6 +44,10 @@
     { "id": "sample-small", "name": "Beispielmedium A", "itemCapacity": 1000, "fluidCapacity": 100 },
     { "id": "sample-large", "name": "Beispielmedium B", "itemCapacity": 4000, "fluidCapacity": 500 }
   ],
+  "machines": [
+    { "id": "sample-slow", "name": "Beispielmaschine A", "outputPerMinute": 10 },
+    { "id": "sample-fast", "name": "Beispielmaschine B", "outputPerMinute": 24 }
+  ],
   "settings": {},
-  "dataNote": "Die Beispielrezepte, Kanalzahlen, Speicherkapazitäten und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
+  "dataNote": "Die Beispielrezepte, Kanalzahlen, Speicherkapazitäten, Maschinenraten und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
 }
