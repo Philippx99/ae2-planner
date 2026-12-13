@@ -70,10 +70,10 @@
     "parallelJobsPerProcessor": 1
   },
   "energyDevices": [
-    { "id": "me-controller-dev", "name": "ME-Controller (Seite)", "powerW": 8 },
-    { "id": "molecular-assembler-dev", "name": "Molecular Assembler", "powerW": 20 },
-    { "id": "inscriber-dev", "name": "Inscriber", "powerW": 10 },
-    { "id": "energy-cell-dev", "name": "Dense Energy Cell", "powerW": 2 }
+    { "id": "me-controller-dev", "name": "ME-Controller (pro Seite)", "powerAE": 8 },
+    { "id": "molecular-assembler-dev", "name": "Molecular Assembler", "powerAE": 20 },
+    { "id": "inscriber-dev", "name": "Inscriber", "powerAE": 10 },
+    { "id": "energy-cell-dev", "name": "Dense Energy Cell", "powerAE": 2 }
   ],
   "layoutComponents": [
     { "id": "network-node", "name": "Netzwerkknoten", "icon": "◉" },
