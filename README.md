@@ -19,6 +19,8 @@ Ein deutschsprachiges, responsives Planungstool für Applied Energistics 2. Die 
 
 Planungswerte und benutzerdefinierte Inhalte werden mit `localStorage` im jeweiligen Browser gespeichert. Sie werden weder synchronisiert noch an einen Server gesendet. Browser können den lokalen Speicher für `file://` unterschiedlich behandeln; für dauerhafte, getrennte Speicherbereiche empfiehlt sich GitHub Pages oder ein anderer HTTP(S)-Aufruf.
 
+Der Speicher-Rechner ermittelt die benötigten Item-Zellen sowohl anhand der konfigurierten Item-Kapazität als auch anhand von maximal 63 unterschiedlichen Item-Typen je Zelle. Maßgeblich ist die jeweils höhere Mindestanzahl.
+
 ## Daten anpassen
 
 `data/catalog.json` enthält erweiterbare Rezepte, Kanaldaten, Speicheroptionen, Maschinenraten, CPU-Annahmen, Energieverbräuche und Layout-Elemente. Die Kanalplanung verwendet die Standardwerte ME-Kabel 8, Dense-Kabel 32 und maximal 32 Kanäle je P2P-Tunnel; diese Werte können in `data/catalog.json` angepasst werden. Modpacks mit anderem Kanalmodus können abweichen. Die übrigen Beispielrezepte, Kapazitäten, Maschinenraten und Energieverbräuche sind Platzhalter und müssen an deine AE2-Version und Serverkonfiguration angepasst werden, insbesondere:

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speicher-Rechner – Regressionstest</title>
+</head>
+<body>
+  <h1>Speicher-Rechner – Regressionstest</h1>
+  <p id="test-result" role="status">Tests laufen …</p>
+  <script>
+    let catalog;
+    let savedStorage;
+    window.AE2UI = {
+      escapeHtml: value => String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]),
+      showError: (container, message) => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = message;
+        error.hidden = false;
+      },
+      clearError: container => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = "";
+        error.hidden = true;
+      },
+      number: value => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value)
+    };
+    window.AE2State = {
+      read: (key, fallback) => key === "storage" && savedStorage
+        ? JSON.parse(JSON.stringify(savedStorage))
+        : JSON.parse(JSON.stringify(fallback)),
+      write: (key, value) => { if (key === "storage") savedStorage = JSON.parse(JSON.stringify(value)); }
+    };
+    window.AE2Data = { load: () => Promise.resolve(catalog) };
+  </script>
+  <script src="../js/storage-calculator.js"></script>
+  <script>
+    (async function () {
+      const result = document.getElementById("test-result");
+      const wait = () => new Promise(resolve => setTimeout(resolve, 0));
+      async function render() {
+        catalog = {
+          storageOptions: [{ id: "test-cell", name: "Test-Zelle", itemCapacity: 1000, fluidCapacity: 100 }]
+        };
+        const container = document.createElement("div");
+        document.body.append(container);
+        window.AE2Modules.storage.render(container);
+        await wait();
+        return container;
+      }
+      function submit(container, items, itemTypes, fluids = "0") {
+        const form = container.querySelector("#storage-form");
+        form.elements.items.value = items;
+        form.elements.itemTypes.value = itemTypes;
+        form.elements.fluids.value = fluids;
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      }
+      function valueFor(container, label) {
+        const row = [...container.querySelectorAll("#storage-result li")]
+          .find(item => item.querySelector("span").textContent === label);
+        return row && row.querySelector("strong").textContent;
+      }
+      try {
+        const sixtyThree = await render();
+        submit(sixtyThree, "63", "63");
+        if (valueFor(sixtyThree, "Benötigte Item-Zellen insgesamt") !== "1" ||
+            valueFor(sixtyThree, "Mindestanzahl wegen Item-Typen (63 pro Zelle)") !== "1") {
+          throw new Error("63 Item-Typen müssen mindestens eine Zelle benötigen.");
+        }
+        const restored = await render();
+        if (restored.querySelector("#storage-form").elements.itemTypes.value !== "63") {
+          throw new Error("Die eingegebene Item-Typen-Anzahl muss gespeichert und wiederhergestellt werden.");
+        }
+
+        const sixtyFour = await render();
+        submit(sixtyFour, "64", "64");
+        if (valueFor(sixtyFour, "Benötigte Item-Zellen insgesamt") !== "2" ||
+            valueFor(sixtyFour, "Mindestanzahl wegen Item-Typen (63 pro Zelle)") !== "2" ||
+            valueFor(sixtyFour, "Mindestanzahl wegen Item-Menge") !== "1") {
+          throw new Error("64 Item-Typen müssen zwei Zellen benötigen, obwohl die Menge nur eine erfordert.");
+        }
+
+        const quantityLimited = await render();
+        submit(quantityLimited, "2001", "1");
+        if (valueFor(quantityLimited, "Benötigte Item-Zellen insgesamt") !== "3" ||
+            valueFor(quantityLimited, "Mindestanzahl wegen Item-Menge") !== "3" ||
+            valueFor(quantityLimited, "Mindestanzahl wegen Item-Typen (63 pro Zelle)") !== "1") {
+          throw new Error("Bei limitierender Item-Menge muss die Zellzahl der Kapazitätsgrenze folgen.");
+        }
+
+        const invalid = await render();
+        submit(invalid, "1", "");
+        if (!invalid.querySelector("[data-error]").textContent.includes("gültige ganze Mengen")) {
+          throw new Error("Eine leere Item-Typen-Eingabe muss abgelehnt werden.");
+        }
+        submit(invalid, "1", "-1");
+        if (!invalid.querySelector("[data-error]").textContent.includes("gültige ganze Mengen")) {
+          throw new Error("Eine negative Item-Typen-Anzahl muss abgelehnt werden.");
+        }
+        submit(invalid, "2", "1.5");
+        if (!invalid.querySelector("[data-error]").textContent.includes("gültige ganze Mengen")) {
+          throw new Error("Eine nicht ganzzahlige Item-Typen-Anzahl muss abgelehnt werden.");
+        }
+        submit(invalid, "0", "0", "0");
+        if (!invalid.querySelector("[data-error]").textContent.includes("größer als 0")) {
+          throw new Error("Item- und Flüssigkeitsmengen von 0 dürfen nicht gleichzeitig geplant werden.");
+        }
+
+        result.textContent = "Alle Speicher-Rechner-Regressionstests bestanden.";
+        document.body.dataset.result = "passed";
+      } catch (error) {
+        result.textContent = `FEHLER: ${error.message}`;
+        document.body.dataset.result = "failed";
+      }
+    })();
+  </script>
+</body>
+</html>
