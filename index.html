@@ -69,8 +69,16 @@
       { "id": "sample-slow", "name": "Beispielmaschine A", "outputPerMinute": 10 },
       { "id": "sample-fast", "name": "Beispielmaschine B", "outputPerMinute": 24 }
     ],
+    "cpuStorageOptions": [
+      { "id": "sample-cpu-small", "name": "Beispiel-CPU-Speicher A", "capacity": 128 },
+      { "id": "sample-cpu-large", "name": "Beispiel-CPU-Speicher B", "capacity": 512 }
+    ],
+    "cpuSettings": {
+      "baseParallelJobs": 1,
+      "parallelJobsPerProcessor": 1
+    },
     "settings": {},
-    "dataNote": "Die Beispielrezepte, Kanalzahlen, Speicherkapazitäten, Maschinenraten und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
+    "dataNote": "Die Beispielrezepte, Kanalzahlen, Speicherkapazitäten, Maschinenraten, CPU-Werte und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
   }
   </script>
   <script src="js/data.js"></script>
@@ -81,6 +89,7 @@
   <script src="js/storage-calculator.js"></script>
   <script src="js/patterns.js"></script>
   <script src="js/machines.js"></script>
+  <script src="js/cpu.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
