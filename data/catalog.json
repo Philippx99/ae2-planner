@@ -56,6 +56,10 @@
     "baseParallelJobs": 1,
     "parallelJobsPerProcessor": 1
   },
+  "energyDevices": [
+    { "id": "sample-device-a", "name": "Beispielgerät A", "powerW": 2 },
+    { "id": "sample-device-b", "name": "Beispielgerät B", "powerW": 7 }
+  ],
   "settings": {},
-  "dataNote": "Die Beispielrezepte, Kanalzahlen, Speicherkapazitäten, Maschinenraten, CPU-Werte und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
+  "dataNote": "Die Beispielrezepte, Kanalzahlen, Speicherkapazitäten, Maschinenraten, CPU-Werte, Energieverbräuche und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
 }
