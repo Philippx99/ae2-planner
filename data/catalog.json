@@ -60,6 +60,12 @@
     { "id": "sample-device-a", "name": "Beispielgerät A", "powerW": 2 },
     { "id": "sample-device-b", "name": "Beispielgerät B", "powerW": 7 }
   ],
+  "layoutComponents": [
+    { "id": "network-node", "name": "Netzwerkknoten", "icon": "◉" },
+    { "id": "cable-segment", "name": "Kabelsegment", "icon": "━" },
+    { "id": "endpoint", "name": "Endgerät", "icon": "▣" },
+    { "id": "p2p-link", "name": "P2P-Verbindung", "icon": "⇄" }
+  ],
   "settings": {},
   "dataNote": "Die Beispielrezepte, Kanalzahlen, Speicherkapazitäten, Maschinenraten, CPU-Werte, Energieverbräuche und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
 }
