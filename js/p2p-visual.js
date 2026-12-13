@@ -248,7 +248,7 @@
       const denseInfo = addInfo(`dense-${frequency}`, `Dense-Kabel für Tunnel ${frequency}`, denseCable.name,
         `${number(payload)}/${number(denseCable.channels)} Kanäle`, frequency);
       const outputInfo = addInfo(`output-${frequency}`, `P2P-Ausgang ${frequency}`, "P2P aus",
-        `${number(payload)} geleitete Kanäle`, frequency);
+        `${number(payload)} Kanäle`, frequency);
       return {
         index, frequency, payload, color,
         input: { id: inputInfo.id, info: inputInfo },
