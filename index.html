@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Ein deutschsprachiger Planer für Applied Energistics 2.">
+  <title>AE2 Planer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Hauptnavigation">
+      <a class="brand" href="#" aria-label="AE2 Planer Startseite">
+        <span class="brand-mark" aria-hidden="true">AE</span>
+        <span><strong>AE2 Planer</strong><small>Dein Netzwerk im Blick</small></span>
+      </a>
+      <nav id="main-nav" class="main-nav"></nav>
+      <div class="sidebar-footer">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Speicherung nur in diesem Browser</span>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="Navigation öffnen" aria-expanded="false">☰</button>
+        <div>
+          <p class="eyebrow">APPLIED ENERGISTICS 2</p>
+          <h1 id="page-title">Übersicht</h1>
+        </div>
+        <span class="local-badge"><span aria-hidden="true">●</span> Lokal gespeichert</span>
+      </header>
+      <div id="app-content" class="content-area" aria-live="polite"></div>
+      <footer class="app-footer">Unabhängiger Fan-Planer · Kein offizielles AE2-Projekt</footer>
+    </main>
+  </div>
+
+  <script>
+    // Eingebaute Ersatzdaten ermöglichen den Start per file:// ohne lokalen Server.
+    window.AE2_EMBEDDED_DATA = {
+      recipes: [],
+      devices: [],
+      settings: {}
+    };
+  </script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
