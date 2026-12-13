@@ -26,7 +26,7 @@ Der Speicher-Rechner ermittelt die benötigten Item-Zellen sowohl anhand der kon
 `data/catalog.json` enthält erweiterbare Rezepte, Kanaldaten, Speicheroptionen, Maschinenraten, CPU-Annahmen, Energieverbräuche und Layout-Elemente. Die Kanalplanung verwendet die Standardwerte ME-Kabel 8, Dense-Kabel 32 und maximal 32 Kanäle je P2P-Tunnel; diese Werte können in `data/catalog.json` angepasst werden. Modpacks mit anderem Kanalmodus können abweichen. Die übrigen Beispielrezepte, Kapazitäten, Maschinenraten und Energieverbräuche sind Platzhalter und müssen an deine AE2-Version und Serverkonfiguration angepasst werden, insbesondere:
 
 - Rezeptmengen und Zutaten
-- Kanalbedarf pro Endgerät
+- Kanalbedarf pro Endgerät und Tunnelkosten je Tunnelende (`p2pInputChannelCost`, `p2pOutputChannelCost`), die je nach AE2-Version und Modpack geprüft werden sollten
 - Item- und Flüssigkeitskapazitäten
 - Maschinen-Produktionsraten
 - CPU-Kapazitäten und Parallelitätsannahmen

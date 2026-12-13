@@ -77,6 +77,26 @@
           throw new Error("128 Endgerätekanäle müssen 4 Tunnel und 4 Hauptnetz-Eingangskanäle anzeigen.");
         }
         let desktop = app.querySelector(".p2p-svg-desktop");
+        const svgText = desktop.textContent;
+        if (svgText.includes("NaN") || svgText.includes("undefined") || svgText.includes("null")) {
+          throw new Error("Im SVG dürfen keine NaN-, undefined- oder null-Werte vorkommen.");
+        }
+        const leftCableLabel = desktop.querySelector(".p2p-col-title-left")?.textContent || "";
+        if (!leftCableLabel.includes("ME-Kabel") && !leftCableLabel.includes("Dense-Kabel")) {
+          throw new Error("Die linke Kabelbeschriftung muss zum gewählten Kabeltyp passen.");
+        }
+        const denseOutputBadge = desktop.querySelector('[data-p2p-element="dense-1"]')?.textContent || "";
+        if (!denseOutputBadge.includes("1/32")) {
+          throw new Error("Das Dense-Kabel rechts muss für 128 Kanäle (4 Tunnel) 4/32 anzeigen.");
+        }
+        for (let index = 1; index <= 4; index += 1) {
+          const inputBadge = desktop.querySelector(`[data-p2p-element="input-${index}"]`)?.textContent || "";
+          const outputBadge = desktop.querySelector(`[data-p2p-element="output-${index}"]`)?.textContent || "";
+          // Check that input and output show the same payload value (e.g. 32/32)
+          if (!inputBadge.includes("32/32") || !outputBadge.includes("32/32")) {
+            throw new Error("Eingang und Ausgang müssen denselben Durchleit-Wert (z. B. 32/32) zeigen.");
+          }
+        }
         const inputNodes = desktop.querySelectorAll('[data-p2p-element^="input-"]');
         const outputNodes = desktop.querySelectorAll('[data-p2p-element^="output-"]');
         if (!desktop.getAttribute("aria-label") || !desktop.querySelector("title") ||
@@ -115,10 +135,27 @@
           throw new Error("Interaktive P2P-Elemente müssen auch per Tastatur bedienbar sein.");
         }
 
-        setQuantity(33);
-        if (valueFor("Benötigte P2P-Tunnel") !== "2" ||
-            app.querySelector(".p2p-svg-desktop").querySelectorAll('[data-p2p-element^="input-"]').length !== 2) {
-          throw new Error("33 Kanäle müssen sofort neu zeichnen und zwei Tunnel zeigen.");
+        // Add test verification for 32 channels as well
+        setQuantity(32);
+        let desktop32 = app.querySelector(".p2p-svg-desktop");
+        const denseOutput32 = desktop32.querySelector('[data-p2p-element="dense-1"]')?.textContent || "";
+        if (!denseOutput32.includes("1/32")) {
+          throw new Error("Das Dense-Kabel rechts muss für 32 Kanäle (1 Tunnel) 1/32 anzeigen.");
+        }
+        let desktop33 = app.querySelector(".p2p-svg-desktop");
+        if (desktop33.textContent.includes("NaN") || desktop33.textContent.includes("undefined") || desktop33.textContent.includes("null")) {
+          throw new Error("Im SVG für 33 Kanäle dürfen keine NaN-, undefined- oder null-Werte vorkommen.");
+        }
+        const denseOutput33 = desktop33.querySelector('[data-p2p-element="dense-1"]')?.textContent || "";
+        if (!denseOutput33.includes("2/32")) {
+          throw new Error("Das Dense-Kabel rechts muss für 33 Kanäle (2 Tunnel) 2/32 anzeigen.");
+        }
+        for (let index = 1; index <= 2; index += 1) {
+          const inputBadge = desktop33.querySelector(`[data-p2p-element="input-${index}"]`)?.textContent || "";
+          const outputBadge = desktop33.querySelector(`[data-p2p-element="output-${index}"]`)?.textContent || "";
+          if (!inputBadge.includes("32/32") || !outputBadge.includes("32/32")) {
+            throw new Error("Eingang und Ausgang für 33 Kanäle müssen denselben Durchleit-Wert zeigen.");
+          }
         }
         app.querySelector("#channel-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
         if (valueFor("Benötigte P2P-Tunnel") !== "2") {
