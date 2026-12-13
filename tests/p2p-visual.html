@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P2P-Visualisierung – Regressionstest</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-hidden="true"></aside>
+    <main class="main-content">
+      <h1>P2P-Visualisierung – Regressionstest</h1>
+      <p id="test-result" role="status">Tests laufen …</p>
+      <div id="test-app" class="content-area"></div>
+    </main>
+  </div>
+  <script>
+    const channelSettings = {
+      cableTypes: [
+        { id: "sample-standard", name: "ME-Kabel (8 Kanäle)", channels: 8 },
+        { id: "sample-dense", name: "Dense-Kabel (32 Kanäle)", channels: 32 }
+      ],
+      p2pMultiplier: 32,
+      p2pChannelCost: 1
+    };
+    window.AE2UI = {
+      escapeHtml: value => String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]),
+      showError: (container, message) => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = message;
+        error.hidden = false;
+      },
+      clearError: container => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = "";
+        error.hidden = true;
+      },
+      number: value => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value)
+    };
+    window.AE2State = { read: (key, fallback) => JSON.parse(JSON.stringify(fallback)), write: () => {} };
+    window.AE2Data = {
+      load: () => Promise.resolve({
+        channelDevices: [{ id: "sample-terminal", name: "Terminal", channelDemand: 1 }],
+        channelSettings
+      })
+    };
+  </script>
+  <script src="../js/channels.js"></script>
+  <script src="../js/p2p-visual.js"></script>
+  <script>
+    (async function () {
+      const result = document.getElementById("test-result");
+      const app = document.getElementById("test-app");
+      const wait = () => new Promise(resolve => setTimeout(resolve, 0));
+      const render = async () => {
+        window.AE2Modules.channels.render(app);
+        await wait();
+      };
+      const setQuantity = (quantity, appRoot = app) => {
+        const input = appRoot.querySelector("[data-quantity]");
+        input.value = String(quantity);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      const valueFor = (label, appRoot = app) => {
+        const row = [...appRoot.querySelectorAll("#channel-result li")]
+          .find(item => item.querySelector("span").textContent === label);
+        return row && row.querySelector("strong").textContent;
+      };
+      try {
+        await render();
+        setQuantity(128);
+        if (valueFor("Benötigte P2P-Tunnel") !== "4" ||
+            valueFor("Kanäle im Hauptnetz für P2P-Eingänge") !== "4") {
+          throw new Error("128 Endgerätekanäle müssen 4 Tunnel und 4 Hauptnetz-Eingangskanäle anzeigen.");
+        }
+        let desktop = app.querySelector(".p2p-svg-desktop");
+        const inputNodes = desktop.querySelectorAll('[data-p2p-element^="input-"]');
+        const outputNodes = desktop.querySelectorAll('[data-p2p-element^="output-"]');
+        if (!desktop.getAttribute("aria-label") || !desktop.querySelector("title") ||
+            !desktop.querySelector('[data-p2p-element="input-1"][role="button"][tabindex="0"]') ||
+            app.querySelectorAll(".p2p-legend li").length !== 5 ||
+            !app.querySelector(".p2p-legend").textContent.includes("Warnfarbe")) {
+          throw new Error("Die Grafik, Elemente und Legende müssen zugänglich beschriftet sein.");
+        }
+        if (inputNodes.length !== 4 || outputNodes.length !== 4) {
+          throw new Error("Vier Tunnel müssen genau vier Eingänge und vier Ausgänge zeichnen.");
+        }
+        for (let index = 1; index <= 4; index += 1) {
+          const input = desktop.querySelector(`[data-p2p-element="input-${index}"] rect`);
+          const output = desktop.querySelector(`[data-p2p-element="output-${index}"] rect`);
+          const pair = [...desktop.querySelectorAll(".p2p-frequency-pair")][index - 1];
+          if (!input || !output || input.getAttribute("stroke") !== output.getAttribute("stroke") ||
+              pair.getAttribute("stroke") !== input.getAttribute("stroke")) {
+            throw new Error(`Frequenz ${index} muss Eingang, Ausgang und gestrichelte Paarlinie gleich färben.`);
+          }
+        }
+        if (desktop.querySelectorAll('rect[fill="#F0C419"]').length < 4) {
+          throw new Error("Auslastungen ab 90 Prozent müssen gelb markiert werden.");
+        }
+        desktop.querySelector('[data-p2p-element="input-1"]').dispatchEvent(
+          new MouseEvent("click", { bubbles: true })
+        );
+        const info = app.querySelector("[data-p2p-info]").textContent;
+        if (!info.includes("Name: P2P-Eingang 1") || !info.includes("Typ: P2P ein") ||
+            !info.includes("Kanäle: +1 Hauptnetzkanal") || !info.includes("Frequenz: 1")) {
+          throw new Error("Elementklicks müssen Name, Typ, Kanäle und Frequenz zugänglich anzeigen.");
+        }
+        desktop.querySelector('[data-p2p-element="output-1"]').dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+        if (!app.querySelector("[data-p2p-info]").textContent.includes("Typ: P2P aus")) {
+          throw new Error("Interaktive P2P-Elemente müssen auch per Tastatur bedienbar sein.");
+        }
+
+        setQuantity(33);
+        if (valueFor("Benötigte P2P-Tunnel") !== "2" ||
+            app.querySelector(".p2p-svg-desktop").querySelectorAll('[data-p2p-element^="input-"]').length !== 2) {
+          throw new Error("33 Kanäle müssen sofort neu zeichnen und zwei Tunnel zeigen.");
+        }
+        app.querySelector("#channel-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        if (valueFor("Benötigte P2P-Tunnel") !== "2") {
+          throw new Error("Der Plan-berechnen-Klick muss die Ergebnisse und Grafik konsistent neu zeichnen.");
+        }
+        const cableSelect = app.querySelector("#channel-form").elements.cableType;
+        cableSelect.value = "sample-dense";
+        cableSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        if (valueFor("Kabelstränge (Dense-Kabel (32 Kanäle))") !== "2" ||
+            app.querySelector(".p2p-svg-desktop").querySelectorAll('[data-p2p-element^="normal-"]').length !== 2) {
+          throw new Error("Die Grafik muss beim Wechsel des Kabeltyps die JSON-Kanalzahl übernehmen.");
+        }
+
+        setQuantity(7);
+        const form = app.querySelector("#channel-form");
+        form.elements.channelsPerTunnel.value = "1";
+        form.elements.channelsPerTunnel.dispatchEvent(new Event("input", { bubbles: true }));
+        desktop = app.querySelector(".p2p-svg-desktop");
+        if (valueFor("Benötigte P2P-Tunnel") !== "7" ||
+            desktop.querySelectorAll('[data-p2p-element^="input-"]').length !== 6 ||
+            !desktop.textContent.includes("+ 1 weitere Tunnel")) {
+          throw new Error("Bei mehr als sechs Tunneln müssen sechs gezeichnet und weitere zusammengefasst werden.");
+        }
+
+        channelSettings.cableTypes[1].channels = 16;
+        await render();
+        setQuantity(32);
+        const warning = app.querySelector(".p2p-visual-warning");
+        desktop = app.querySelector(".p2p-svg-desktop");
+        if (!warning || !warning.textContent.includes("Überlast") ||
+            !desktop.querySelector('rect[fill="#CF222E"]') ||
+            !desktop.textContent.includes("32/16 (200%)")) {
+          throw new Error("Eine Dense-Kabel-Überlast über 100 Prozent muss rot markiert und gewarnt werden.");
+        }
+
+        const tunnelInput = app.querySelector("#channel-form").elements.channelsPerTunnel;
+        tunnelInput.value = "33";
+        tunnelInput.dispatchEvent(new Event("input", { bubbles: true }));
+        if (app.querySelector(".p2p-svg") ||
+            !app.querySelector(".p2p-visual-unavailable")?.textContent.includes("maximal 32")) {
+          throw new Error("Ein ungültiger Tunnelwert muss die Grafik durch einen Hinweis ersetzen.");
+        }
+        tunnelInput.value = "32";
+        tunnelInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+        const mobile = app.querySelector(".p2p-svg-mobile");
+        const mobileInputY = Number(mobile.querySelector('[data-p2p-element="input-1"] rect').getAttribute("y"));
+        const mobileDenseY = Number(mobile.querySelector('[data-p2p-element="dense-1"] rect').getAttribute("y"));
+        const mobileOutputY = Number(mobile.querySelector('[data-p2p-element="output-1"] rect').getAttribute("y"));
+        if (!(mobileInputY < mobileDenseY && mobileDenseY < mobileOutputY)) {
+          throw new Error("Die Mobilansicht muss Eingänge oben und Ausgänge unten anordnen.");
+        }
+        if (window.innerWidth < 600 &&
+            (getComputedStyle(mobile).display === "none" ||
+             getComputedStyle(app.querySelector(".p2p-svg-desktop")).display !== "none" ||
+             document.documentElement.scrollWidth > document.documentElement.clientWidth)) {
+          throw new Error("Unter 600 px muss das vertikale Layout ohne horizontalen Überlauf erscheinen.");
+        }
+
+        setQuantity("");
+        if (app.querySelector(".p2p-svg") ||
+            !app.querySelector(".p2p-visual-unavailable")?.textContent.includes("nicht verfügbar")) {
+          throw new Error("Ungültige Eingaben müssen die Grafik durch einen kurzen Hinweis ersetzen.");
+        }
+        const zeroTunnelNotice = document.createElement("div");
+        window.AE2Modules.p2pVisual.render(zeroTunnelNotice, { plan: { tunnels: 0 } });
+        if (zeroTunnelNotice.querySelector("svg") || !zeroTunnelNotice.textContent.includes("keine Tunnel")) {
+          throw new Error("Bei null Tunneln darf keine Grafik erscheinen.");
+        }
+        result.textContent = "Alle P2P-Visualisierungs-Regressionstests bestanden.";
+        document.body.dataset.result = "passed";
+      } catch (error) {
+        result.textContent = `FEHLER: ${error.message}`;
+        document.body.dataset.result = "failed";
+      }
+    })();
+  </script>
+</body>
+</html>

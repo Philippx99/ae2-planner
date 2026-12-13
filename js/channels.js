@@ -104,20 +104,35 @@
       form.elements.channelsPerTunnel.value = state.channelsPerTunnel;
       renderRows();
 
-      rows.addEventListener("input", updateStateFromRows);
-      rows.addEventListener("change", updateStateFromRows);
+      rows.addEventListener("input", () => {
+        updateStateFromRows();
+        calculate();
+      });
+      rows.addEventListener("change", () => {
+        updateStateFromRows();
+        calculate();
+      });
       rows.addEventListener("click", event => {
         const remove = event.target.closest("[data-remove]");
         if (!remove) return;
         state.entries.splice(Number(remove.dataset.remove), 1);
         if (!state.entries.length) state.entries.push({ deviceId: options[0].id, quantity: 1 });
         renderRows();
+        calculate();
       });
       addButton.addEventListener("click", () => {
         state.entries.push({ deviceId: options[0].id, quantity: 1 });
         renderRows();
+        calculate();
       });
-      form.addEventListener("input", updateStateFromRows);
+      form.addEventListener("input", () => {
+        updateStateFromRows();
+        calculate();
+      });
+      form.addEventListener("change", () => {
+        updateStateFromRows();
+        calculate();
+      });
       form.addEventListener("submit", calculate);
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     }).catch(error => showError(container, error.message));
@@ -133,26 +148,34 @@
     }
 
     function calculate(event) {
-      event.preventDefault();
+      if (event) event.preventDefault();
       clearError(container);
+      results.innerHTML = "";
       updateStateFromRows();
+      function invalid(message) {
+        showError(container, message);
+        results.innerHTML = `<p class="notice p2p-visual-unavailable">P2P-Grafik nicht verfügbar: ${escapeHtml(message)}</p>`;
+      }
       const devices = new Map(data.channelDevices.map(device => [device.id, device]));
       let endpointChannels = 0;
       for (const entry of state.entries) {
         const device = devices.get(entry.deviceId);
         if (!device || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1) {
-          return showError(container, "Wähle für jedes Endgerät einen gültigen Typ und eine positive ganze Anzahl.");
+          return invalid("Wähle für jedes Endgerät einen gültigen Typ und eine positive ganze Anzahl.");
         }
         endpointChannels += device.channelDemand * entry.quantity;
+        if (!Number.isSafeInteger(endpointChannels)) {
+          return invalid("Die Endgeräte-Kanäle überschreiten den unterstützten Zahlenbereich.");
+        }
       }
       const settings = data.channelSettings;
       const cable = settings.cableTypes.find(item => item.id === state.cableType);
-      if (!cable) return showError(container, "Wähle einen verfügbaren Kabeltyp aus.");
+      if (!cable) return invalid("Wähle einen verfügbaren Kabeltyp aus.");
       let plan;
       try {
         plan = calculatePlan(endpointChannels, state.channelsPerTunnel, settings, cable);
       } catch (error) {
-        return showError(container, error.message);
+        return invalid(error.message);
       }
       results.innerHTML = `
         <section class="tool-panel"><h3>Verteilerseite</h3><ul class="result-list">
@@ -163,8 +186,22 @@
           <li><span>Benötigte P2P-Tunnel</span><strong>${number(plan.tunnels)}</strong></li>
           <li><span>Kabelstränge (${escapeHtml(cable.name)})</span><strong>${number(plan.cableRuns)}</strong></li>
           <li><span>Freie Kanäle auf diesen Strängen</span><strong>${number(plan.freeChannels)}</strong></li>
-        </ul></section>`;
-      window.AE2State.write("channels", state);
+        </ul></section>
+        <div class="p2p-visual-host" data-p2p-visual-host></div>`;
+      const visual = window.AE2Modules.p2pVisual;
+      if (!visual) return invalid("Die P2P-Grafik konnte nicht geladen werden.");
+      visual.render(results.querySelector("[data-p2p-visual-host]"), {
+        endpointChannels,
+        entries: state.entries.map(entry => {
+          const device = devices.get(entry.deviceId);
+          return { name: device.name, quantity: entry.quantity, channelDemand: device.channelDemand };
+        }),
+        channelsPerTunnel: state.channelsPerTunnel,
+        cable,
+        plan,
+        settings
+      });
+      if (event && event.type === "submit") window.AE2State.write("channels", state);
     }
   }
 

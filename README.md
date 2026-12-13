@@ -5,7 +5,7 @@ Ein deutschsprachiges, responsives Planungstool für Applied Energistics 2. Die 
 ## Werkzeuge
 
 - Rezept-Rechner mit rekursiver Ermittlung der Grundmaterialien
-- Kanalplanung mit ME-/Dense-Kabeln und P2P-Tunneln
+- Kanalplanung mit ME-/Dense-Kabeln, P2P-Tunneln und interaktiver Inline-SVG-Topologie (Frequenzpaarung, Auslastungsfarben und Mobil-Layout)
 - Speicher-Rechner für Item- und Flüssigkeitsmengen
 - Pattern-Planer zum lokalen Festhalten von Ein- und Ausgängen
 - Maschinen-Rechner für konfigurierbare Produktionsraten
