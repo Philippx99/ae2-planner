@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rezept-Rechner – Regressionstest</title>
+</head>
+<body>
+  <h1>Rezept-Rechner – Regressionstest</h1>
+  <p id="test-result" role="status">Tests laufen …</p>
+  <script>
+    let catalog;
+    window.AE2UI = {
+      escapeHtml: value => String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]),
+      showError: (container, message) => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = message;
+        error.hidden = false;
+      },
+      clearError: container => {
+        const error = container.querySelector("[data-error]");
+        error.textContent = "";
+        error.hidden = true;
+      },
+      number: value => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value)
+    };
+    window.AE2State = { read: (key, fallback) => JSON.parse(JSON.stringify(fallback)), write: () => {} };
+    window.AE2Data = { load: () => Promise.resolve(catalog) };
+  </script>
+  <script src="../js/crafting.js"></script>
+  <script>
+    (async function () {
+      const result = document.getElementById("test-result");
+      const wait = () => new Promise(resolve => setTimeout(resolve, 0));
+      const items = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
+      async function render(recipes) {
+        catalog = { items, recipes };
+        const container = document.createElement("div");
+        document.body.append(container);
+        window.AE2Modules.crafting.render(container);
+        await wait();
+        return container;
+      }
+      try {
+        const cycle = await render([
+          { id: "a-to-b", name: "A aus B", outputItem: "a", outputCount: 1, ingredients: [{ item: "b", count: 1 }] },
+          { id: "b-to-a", name: "B aus A", outputItem: "b", outputCount: 1, ingredients: [{ item: "a", count: 1 }] }
+        ]);
+        if (!cycle.querySelector("[data-error]").textContent.includes("Kreislauf")) {
+          throw new Error("Rezeptzyklen müssen erkannt werden, statt rekursiv weiterzulaufen.");
+        }
+
+        const valid = await render([
+          { id: "valid", name: "A", outputItem: "a", outputCount: 1, ingredients: [] }
+        ]);
+        const form = valid.querySelector("#crafting-form");
+        form.elements.amount.value = "0";
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        if (!valid.querySelector("[data-error]").textContent.includes("größer als 0")) {
+          throw new Error("Menge 0 muss abgefangen und verständlich gemeldet werden.");
+        }
+
+        const invalid = await render([
+          { id: "zero-output", name: "Ungültiges Rezept", outputItem: "a", outputCount: 0, ingredients: [] }
+        ]);
+        if (!invalid.querySelector("[data-error]").textContent.includes("positive ganze Mengen")) {
+          throw new Error("Ungültige Rezeptausgaben müssen vor der Berechnung abgelehnt werden.");
+        }
+
+        const overflow = await render([
+          { id: "large-ingredient", name: "A aus viel B", outputItem: "a", outputCount: 1, ingredients: [{ item: "b", count: Number.MAX_SAFE_INTEGER }] }
+        ]);
+        const overflowForm = overflow.querySelector("#crafting-form");
+        overflowForm.elements.amount.value = "2";
+        overflowForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        if (!overflow.querySelector("[data-error]").textContent.includes("ungültige Zutatenmenge")) {
+          throw new Error("Überlaufende Zutatenmengen müssen verständlich abgelehnt werden.");
+        }
+
+        result.textContent = "Alle Rezept-Regressionstests bestanden.";
+        document.body.dataset.result = "passed";
+      } catch (error) {
+        result.textContent = `FEHLER: ${error.message}`;
+        document.body.dataset.result = "failed";
+      }
+    })();
+  </script>
+</body>
+</html>

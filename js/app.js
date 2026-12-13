@@ -35,6 +35,8 @@
   }
 
   function navigate() {
+    sidebar.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
     const id = location.hash.slice(1) || "home";
     if (id === "home") return showHome();
     const tool = tools.find(item => item.id === id);
@@ -48,8 +50,6 @@
     const module = window.AE2Modules && window.AE2Modules[id];
     if (module) module.render(content);
     else content.innerHTML = `<div class="empty-state"><strong>${tool.title}</strong><p>Dieses Werkzeug wird gerade vorbereitet.</p></div>`;
-    sidebar.classList.remove("is-open");
-    menuToggle.setAttribute("aria-expanded", "false");
   }
 
   menuToggle.addEventListener("click", () => {

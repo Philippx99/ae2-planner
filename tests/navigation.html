@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navigation – Regressionstest</title>
+</head>
+<body>
+  <aside class="sidebar">
+    <nav id="main-nav"></nav>
+  </aside>
+  <button id="menu-toggle" aria-expanded="false"></button>
+  <h1 id="page-title"></h1>
+  <main id="app-content"></main>
+  <p id="test-result" role="status">Tests laufen …</p>
+  <script>window.AE2Modules = {};</script>
+  <script src="../js/app.js"></script>
+  <script>
+    (async function () {
+      const result = document.getElementById("test-result");
+      try {
+        const menu = document.getElementById("menu-toggle");
+        const sidebar = document.querySelector(".sidebar");
+        menu.click();
+        if (!sidebar.classList.contains("is-open") || menu.getAttribute("aria-expanded") !== "true") {
+          throw new Error("Das Menü muss sich öffnen lassen.");
+        }
+        document.querySelector('#main-nav a[href="#channels"]').click();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (location.hash !== "#channels" || sidebar.classList.contains("is-open") || menu.getAttribute("aria-expanded") !== "false") {
+          throw new Error("Beim Wechsel zu einem Rechner muss das mobile Menü schließen.");
+        }
+        menu.click();
+        document.querySelector('#main-nav a[href="#home"]').click();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (location.hash !== "#home" || sidebar.classList.contains("is-open") || menu.getAttribute("aria-expanded") !== "false") {
+          throw new Error("Bei der Rückkehr zur Übersicht muss das mobile Menü schließen.");
+        }
+        result.textContent = "Alle Navigationstests bestanden.";
+        document.body.dataset.result = "passed";
+      } catch (error) {
+        result.textContent = `FEHLER: ${error.message}`;
+        document.body.dataset.result = "failed";
+      }
+    })();
+  </script>
+</body>
+</html>

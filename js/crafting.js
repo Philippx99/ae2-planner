@@ -11,16 +11,31 @@
       }
       const recipe = recipesByOutput.get(itemId);
       if (!recipe) {
-        materials.set(itemId, (materials.get(itemId) || 0) + needed);
+        const materialCount = (materials.get(itemId) || 0) + needed;
+        if (!Number.isSafeInteger(materialCount)) {
+          throw new Error("Der Materialbedarf ist zu groß. Reduziere die gewünschte Menge.");
+        }
+        materials.set(itemId, materialCount);
         return;
       }
       const crafts = Math.ceil(needed / recipe.outputCount);
-      operations.set(recipe.name, (operations.get(recipe.name) || 0) + crafts);
+      if (!Number.isSafeInteger(crafts) || crafts < 1) {
+        throw new Error("Der Rezeptbedarf ist zu groß. Reduziere die gewünschte Menge.");
+      }
+      const operationCount = (operations.get(recipe.name) || 0) + crafts;
+      if (!Number.isSafeInteger(operationCount)) {
+        throw new Error("Der Rezeptbedarf ist zu groß. Reduziere die gewünschte Menge.");
+      }
+      operations.set(recipe.name, operationCount);
       recipe.ingredients.forEach(ingredient => {
         if (!itemNames.has(ingredient.item)) {
           throw new Error(`Unbekannter Gegenstand „${ingredient.item}“ in Rezept „${recipe.name}“.`);
         }
-        expand(ingredient.item, ingredient.count * crafts, [...path, itemId]);
+        const ingredientCount = ingredient.count * crafts;
+        if (!Number.isSafeInteger(ingredientCount) || ingredientCount < 1) {
+          throw new Error("Die Rezeptdaten ergeben eine ungültige Zutatenmenge.");
+        }
+        expand(ingredient.item, ingredientCount, [...path, itemId]);
       });
     }
 
@@ -59,7 +74,20 @@
     window.AE2Data.load().then(data => {
       const items = Array.isArray(data.items) ? data.items : [];
       const recipes = Array.isArray(data.recipes) ? data.recipes : [];
+      if (items.some(item => !item || typeof item.id !== "string" || !item.id || typeof item.name !== "string" || !item.name)) {
+        throw new Error("Rezeptdaten in data/catalog.json enthalten einen ungültigen Gegenstand.");
+      }
       const itemNames = new Map(items.map(item => [item.id, item.name]));
+      if (recipes.some(recipe => !recipe || typeof recipe.id !== "string" || !recipe.id ||
+            typeof recipe.name !== "string" || !recipe.name ||
+            !itemNames.has(recipe.outputItem) ||
+            !Number.isSafeInteger(recipe.outputCount) || recipe.outputCount < 1 ||
+            !Array.isArray(recipe.ingredients) ||
+            recipe.ingredients.some(ingredient => !ingredient ||
+              !itemNames.has(ingredient.item) ||
+              !Number.isSafeInteger(ingredient.count) || ingredient.count < 1))) {
+        throw new Error("Rezeptdaten in data/catalog.json müssen gültige Produkte sowie positive ganze Mengen enthalten.");
+      }
       const recipesByOutput = new Map(recipes.map(recipe => [recipe.outputItem, recipe]));
 
       select.innerHTML = recipes.map(recipe =>

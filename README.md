@@ -32,7 +32,7 @@ Planungswerte und benutzerdefinierte Inhalte werden mit `localStorage` im jeweil
 
 Für den direkten `file://`-Start muss das JSON im Element `embedded-data` in `index.html` mit `data/catalog.json` übereinstimmen. Bei Änderungen daher beide Datenabbilder aktualisieren. Die Rechner validieren die verwendeten Werte und zeigen bei ungültigen oder fehlenden Konfigurationen eine verständliche Meldung.
 
-Der fokussierte P2P-Regressionstest liegt in `tests/channels.html` und kann direkt im Browser geöffnet werden.
+Die fokussierten Regressionstests liegen als HTML-Dateien in `tests/` und können direkt im Browser geöffnet werden.
 
 ## GitHub Pages
 

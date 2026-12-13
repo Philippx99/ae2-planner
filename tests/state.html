@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser-Speicher – Regressionstest</title>
+</head>
+<body>
+  <h1>Browser-Speicher – Regressionstest</h1>
+  <p id="test-result" role="status">Tests laufen …</p>
+  <script src="../js/storage.js"></script>
+  <script>
+    const result = document.getElementById("test-result");
+    const originalError = console.error;
+    console.error = () => {};
+    function mockStorage(getItem) {
+      Object.defineProperty(window, "localStorage", {
+        configurable: true,
+        value: { getItem }
+      });
+    }
+    try {
+      mockStorage(() => "{kaputt");
+      let parseError = "";
+      try {
+        window.AE2State.read("test", {});
+      } catch (error) {
+        parseError = error.message;
+      }
+      if (!parseError.includes("beschädigt")) {
+        throw new Error("Beschädigtes JSON muss eine verständliche Meldung auslösen.");
+      }
+
+      mockStorage(() => { throw new DOMException("Zugriff verweigert", "SecurityError"); });
+      let accessError = "";
+      try {
+        window.AE2State.read("test", {});
+      } catch (error) {
+        accessError = error.message;
+      }
+      if (!accessError.includes("nicht verfügbar")) {
+        throw new Error("Blockierter localStorage-Zugriff muss abgefangen werden.");
+      }
+      result.textContent = "Alle Speicher-Regressionstests bestanden.";
+      document.body.dataset.result = "passed";
+    } catch (error) {
+      result.textContent = `FEHLER: ${error.message}`;
+      document.body.dataset.result = "failed";
+    } finally {
+      console.error = originalError;
+    }
+  </script>
+</body>
+</html>

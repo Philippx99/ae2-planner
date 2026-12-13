@@ -1,6 +1,12 @@
 (function () {
   function read(key, fallback) {
-    const stored = localStorage.getItem(`ae2-planner:${key}`);
+    let stored;
+    try {
+      stored = localStorage.getItem(`ae2-planner:${key}`);
+    } catch (error) {
+      console.error(`Daten für „${key}“ konnten nicht gelesen werden:`, error);
+      throw new Error("Der lokale Browser-Speicher ist nicht verfügbar. Prüfe deine Browser-Einstellungen und lade die Seite neu.");
+    }
     if (stored === null) return JSON.parse(JSON.stringify(fallback));
     try {
       return JSON.parse(stored);
