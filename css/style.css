@@ -90,6 +90,24 @@ th { color: var(--muted); font-size: 10px; font-weight: 600; }
 .secondary-button { background: var(--panel-raised); border: 1px solid var(--border); border-radius: 8px; color: var(--accent); cursor: pointer; font-size: 11px; min-height: 35px; padding: 0 12px; }
 .channel-form { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 16px; }
 .remove-entry { font-size: 20px; }
+.pattern-form { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.pattern-form label { color: #c7cbd4; display: grid; font-size: 11px; gap: 7px; }
+.pattern-form input, .pattern-form select, .pattern-form textarea { background: #11141a; border: 1px solid var(--border); border-radius: 8px; color: var(--text); min-height: 39px; padding: 9px 10px; resize: vertical; width: 100%; }
+.pattern-form label:nth-child(3), .pattern-form label:nth-child(4), .pattern-form .primary-button { grid-column: 1 / -1; }
+.pattern-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.pattern-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.pattern-card-heading { align-items: start; display: flex; justify-content: space-between; }
+.pattern-card h3 { font-size: 14px; margin: 5px 0 0; overflow-wrap: anywhere; }
+.pattern-type { color: var(--accent); font-size: 10px; }
+.pattern-io { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 16px; }
+.pattern-io > div { background: #14171d; border-radius: 8px; min-width: 0; padding: 11px; }
+.pattern-io span { color: var(--muted); font-size: 10px; }
+.pattern-io p { font-size: 11px; line-height: 1.6; margin: 7px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .pattern-form { grid-template-columns: 1fr; }
+  .pattern-form label:nth-child(3), .pattern-form label:nth-child(4), .pattern-form .primary-button { grid-column: auto; }
+  .pattern-io { grid-template-columns: 1fr; }
+}
 
 @media (max-width: 820px) {
   .sidebar { box-shadow: 12px 0 34px #0007; transform: translateX(-105%); transition: transform .2s; }
