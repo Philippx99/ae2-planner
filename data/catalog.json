@@ -1,5 +1,33 @@
 {
-  "recipes": [],
+  "items": [
+    { "id": "material-a", "name": "Beispiel-Rohstoff A" },
+    { "id": "material-b", "name": "Beispiel-Rohstoff B" },
+    { "id": "component", "name": "Beispiel-Zwischenprodukt" },
+    { "id": "planner-part", "name": "Planungsbauteil (Beispiel)" }
+  ],
+  "recipes": [
+    {
+      "id": "example-component",
+      "name": "Beispiel-Zwischenprodukt",
+      "outputItem": "component",
+      "outputCount": 2,
+      "ingredients": [
+        { "item": "material-a", "count": 3 },
+        { "item": "material-b", "count": 1 }
+      ]
+    },
+    {
+      "id": "example-planner-part",
+      "name": "Planungsbauteil (Beispiel)",
+      "outputItem": "planner-part",
+      "outputCount": 1,
+      "ingredients": [
+        { "item": "component", "count": 2 },
+        { "item": "material-b", "count": 2 }
+      ]
+    }
+  ],
   "devices": [],
-  "settings": {}
+  "settings": {},
+  "dataNote": "Die Beispielrezepte und Mengen sind Platzhalter, keine verifizierten AE2-Rezepte. Passe sie an deine AE2-Version und deinen Server an."
 }

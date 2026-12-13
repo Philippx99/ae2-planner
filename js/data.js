@@ -1,8 +1,8 @@
 (function () {
-  const fallback = window.AE2_EMBEDDED_DATA;
+  const fallback = JSON.parse(document.getElementById("embedded-data").textContent);
 
   async function load() {
-    if (location.protocol === "file:") return JSON.parse(JSON.stringify(fallback));
+    if (location.protocol === "file:") return fallback;
     try {
       const response = await fetch("data/catalog.json", { cache: "no-store" });
       if (!response.ok) throw new Error("Die Datendatei konnte nicht geladen werden.");
