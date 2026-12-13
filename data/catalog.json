@@ -28,6 +28,18 @@
     }
   ],
   "devices": [],
+  "channelDevices": [
+    { "id": "sample-terminal", "name": "Beispiel-Endgerät", "channelDemand": 1 },
+    { "id": "sample-machine-group", "name": "Beispiel-Gerätegruppe", "channelDemand": 4 }
+  ],
+  "channelSettings": {
+    "cableTypes": [
+      { "id": "sample-standard", "name": "Beispiel-Kabel", "channels": 8 },
+      { "id": "sample-dense", "name": "Beispiel-Dense-Kabel", "channels": 32 }
+    ],
+    "p2pMultiplier": 32,
+    "p2pChannelCost": 1
+  },
   "settings": {},
-  "dataNote": "Die Beispielrezepte und Mengen sind Platzhalter, keine verifizierten AE2-Rezepte. Passe sie an deine AE2-Version und deinen Server an."
+  "dataNote": "Die Beispielrezepte, Kanalzahlen und Mengen sind Platzhalter, keine verifizierten AE2-Fakten. Passe sie an deine AE2-Version und deinen Server an."
 }
