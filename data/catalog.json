@@ -44,7 +44,8 @@
       { "id": "dense-cable", "name": "Dense-Kabel (32 Kanäle)", "channels": 32 }
     ],
     "p2pMultiplier": 32,
-    "p2pChannelCost": 1
+    "p2pInputChannelCost": 1,
+    "p2pOutputChannelCost": 1
   },
   "storageOptions": [
     { "id": "cell-1k", "name": "1k ME-Speicherzelle", "itemCapacity": 1024, "fluidCapacity": 32768 },

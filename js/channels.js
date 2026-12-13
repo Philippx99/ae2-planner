@@ -10,13 +10,34 @@
       throw new Error(`Pro P2P-Tunnel sind maximal ${settings.p2pMultiplier} Kanäle möglich.`);
     }
     const tunnels = endpointChannels ? Math.ceil(endpointChannels / channelsPerTunnel) : 0;
-    const p2pInputChannels = tunnels * settings.p2pChannelCost;
-    const cableRuns = endpointChannels ? Math.ceil(endpointChannels / cable.channels) : 0;
-    const freeChannels = cableRuns * cable.channels - endpointChannels;
-    if (![tunnels, p2pInputChannels, cableRuns, freeChannels].every(Number.isSafeInteger)) {
+    const inputCost = Number.isInteger(settings.p2pInputChannelCost) ? settings.p2pInputChannelCost : (Number.isInteger(settings.p2pChannelCost) ? settings.p2pChannelCost : 1);
+    const outputCost = Number.isInteger(settings.p2pOutputChannelCost) ? settings.p2pOutputChannelCost : (Number.isInteger(settings.p2pChannelCost) ? settings.p2pChannelCost : 1);
+
+    const inputOccupied = endpointChannels + tunnels * inputCost;
+    const outputOccupied = tunnels * outputCost;
+
+    const inputCableRuns = inputOccupied ? Math.ceil(inputOccupied / cable.channels) : 0;
+    const inputFreeChannels = inputCableRuns * cable.channels - inputOccupied;
+
+    const outputCableRuns = outputOccupied ? Math.ceil(outputOccupied / cable.channels) : 0;
+    const outputFreeChannels = outputCableRuns * cable.channels - outputOccupied;
+
+    if (![tunnels, inputOccupied, outputOccupied, inputCableRuns, inputFreeChannels, outputCableRuns, outputFreeChannels].every(Number.isSafeInteger)) {
       throw new Error("Die Planung überschreitet den unterstützten Zahlenbereich.");
     }
-    return { tunnels, p2pInputChannels, cableRuns, freeChannels };
+    return {
+      tunnels,
+      inputOccupied,
+      outputOccupied,
+      inputCableRuns,
+      inputFreeChannels,
+      outputCableRuns,
+      outputFreeChannels,
+      // Backward compatibility properties if needed
+      p2pInputChannels: tunnels * inputCost,
+      cableRuns: inputCableRuns,
+      freeChannels: inputFreeChannels
+    };
   }
 
   function render(container) {
@@ -178,14 +199,17 @@
         return invalid(error.message);
       }
       results.innerHTML = `
-        <section class="tool-panel"><h3>Verteilerseite</h3><ul class="result-list">
+        <section class="tool-panel"><h3>Eingangsseite (Verteilerseite)</h3><ul class="result-list">
           <li><span>Endgeräte-Kanäle</span><strong>${number(endpointChannels)}</strong></li>
-          <li><span>Kanäle im Hauptnetz für P2P-Eingänge</span><strong>${number(plan.p2pInputChannels)}</strong></li>
+          <li><span>Belegte Kanäle (inkl. P2P-Eingänge)</span><strong>${number(plan.inputOccupied)}</strong></li>
+          <li><span>Kabelstränge (${escapeHtml(cable.name)})</span><strong>${number(plan.inputCableRuns)}</strong></li>
+          <li><span>Freie Kanäle</span><strong>${number(plan.inputFreeChannels)}</strong></li>
         </ul></section>
-        <section class="tool-panel"><h3>P2P und Kabel</h3><ul class="result-list">
+        <section class="tool-panel"><h3>Ausgangsseite</h3><ul class="result-list">
           <li><span>Benötigte P2P-Tunnel</span><strong>${number(plan.tunnels)}</strong></li>
-          <li><span>Kabelstränge (${escapeHtml(cable.name)})</span><strong>${number(plan.cableRuns)}</strong></li>
-          <li><span>Freie Kanäle auf diesen Strängen</span><strong>${number(plan.freeChannels)}</strong></li>
+          <li><span>Belegte Kanäle (P2P-Ausgänge)</span><strong>${number(plan.outputOccupied)}</strong></li>
+          <li><span>Kabelstränge (${escapeHtml(cable.name)})</span><strong>${number(plan.outputCableRuns)}</strong></li>
+          <li><span>Freie Kanäle</span><strong>${number(plan.outputFreeChannels)}</strong></li>
         </ul></section>
         <div class="p2p-visual-host" data-p2p-visual-host></div>`;
       const visual = window.AE2Modules.p2pVisual;
