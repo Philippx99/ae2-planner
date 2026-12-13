@@ -9,7 +9,7 @@
       <p class="notice" data-note></p>
       <section class="tool-panel">
         <form id="storage-form" class="form-grid">
-          <label>Item-Menge<input name="items" type="number" min="0" step="1" value="0" required></label>
+          <label>Item-Menge<input name="items" type="number" min="0" step="1" value="1" required></label>
           <label>Flüssigkeitsmenge<input name="fluids" type="number" min="0" step="1" value="0" required></label>
           <label>Speichermedium<select name="option" required></select></label>
           <button class="primary-button" type="submit">Speicherbedarf berechnen</button>
@@ -23,7 +23,7 @@
     let options;
 
     try {
-      const saved = window.AE2State.read("storage", { items: 0, fluids: 0, option: "" });
+      const saved = window.AE2State.read("storage", { items: 1, fluids: 0, option: "" });
       form.elements.items.value = saved.items;
       form.elements.fluids.value = saved.fluids;
     } catch (error) {
@@ -46,7 +46,7 @@
       form.elements.option.innerHTML = options.map(option =>
         `<option value="${escapeHtml(option.id)}">${escapeHtml(option.name)} · ${number(option.itemCapacity)} Items / ${number(option.fluidCapacity)} Flüssigkeit</option>`
       ).join("");
-      const saved = window.AE2State.read("storage", { items: 0, fluids: 0, option: "" });
+      const saved = window.AE2State.read("storage", { items: 1, fluids: 0, option: "" });
       if (options.some(option => option.id === saved.option)) form.elements.option.value = saved.option;
       form.addEventListener("submit", calculate);
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));

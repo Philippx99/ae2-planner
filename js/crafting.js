@@ -65,6 +65,7 @@
       select.innerHTML = recipes.map(recipe =>
         `<option value="${escapeHtml(recipe.id)}">${escapeHtml(recipe.name)}</option>`
       ).join("");
+      if (recipes.length) select.value = recipes[recipes.length - 1].id;
       const saved = window.AE2State.read("crafting", { recipe: "", amount: 1 });
       if (recipes.some(recipe => recipe.id === saved.recipe)) select.value = saved.recipe;
       if (data.dataNote) {

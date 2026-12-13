@@ -9,7 +9,7 @@
       <p class="notice" data-note></p>
       <section class="tool-panel">
         <form id="machine-form" class="form-grid">
-          <label>Produkt<input name="product" type="text" maxlength="80" placeholder="z. B. gewünschtes Produkt" required></label>
+          <label>Produkt<input name="product" type="text" maxlength="80" value="Planungsprodukt" required></label>
           <label>Zielmenge pro Minute<input name="target" type="number" min="0.01" step="any" value="10" required></label>
           <label>Maschinentyp<select name="machine" required></select></label>
           <button class="primary-button" type="submit">Maschinenbedarf berechnen</button>
@@ -23,7 +23,7 @@
     let machines;
 
     try {
-      const saved = window.AE2State.read("machines", { product: "", target: 10, machine: "" });
+      const saved = window.AE2State.read("machines", { product: "Planungsprodukt", target: 10, machine: "" });
       form.elements.product.value = saved.product;
       form.elements.target.value = saved.target;
     } catch (error) {
@@ -45,7 +45,7 @@
       form.elements.machine.innerHTML = machines.map(machine =>
         `<option value="${escapeHtml(machine.id)}">${escapeHtml(machine.name)} · ${number(machine.outputPerMinute)} / min</option>`
       ).join("");
-      const saved = window.AE2State.read("machines", { product: "", target: 10, machine: "" });
+      const saved = window.AE2State.read("machines", { product: "Planungsprodukt", target: 10, machine: "" });
       if (machines.some(machine => machine.id === saved.machine)) form.elements.machine.value = saved.machine;
       form.addEventListener("submit", calculate);
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
